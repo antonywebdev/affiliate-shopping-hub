@@ -1,0 +1,20 @@
+import { Router } from 'express';
+import { body, validationResult } from 'express-validator';
+import Product from '../models/Product.js';
+import { requireAdmin } from '../middleware/auth.js';
+const router = Router();
+const productRules = [body('title').trim().isLength({min:2,max:160}), body('affiliateUrl').isURL({require_protocol:true}), body('category').isMongoId(), body('price').optional({nullable:true}).isFloat({min:0}), body('imageUrl').optional({checkFalsy:true}).isURL({require_protocol:true})];
+router.get('/', async(req,res,next)=>{try{
+  const {q,category,sort='newest',featured,page=1,limit=24}=req.query;
+  const filter={active:true}; if(category)filter.category=category;if(featured==='true')filter.featured=true;
+  if(q)filter.$text={$search:q};
+  const sortMap={newest:{createdAt:-1},popular:{clicks:-1},priceAsc:{price:1},priceDesc:{price:-1},title:{title:1}};
+  const p=Math.max(1,Number(page)||1), l=Math.min(60,Math.max(1,Number(limit)||24));
+  const [items,total]=await Promise.all([Product.find(filter).populate('category','name slug').sort(sortMap[sort]||sortMap.newest).skip((p-1)*l).limit(l),Product.countDocuments(filter)]);
+  res.json({items,total,page:p,pages:Math.ceil(total/l)});
+}catch(e){next(e);}});
+router.get('/:id',async(req,res,next)=>{try{const p=await Product.findOne({_id:req.params.id,active:true}).populate('category','name slug');if(!p)return res.status(404).json({message:'Product not found'});res.json(p);}catch(e){next(e);}});
+router.post('/',requireAdmin,productRules,async(req,res,next)=>{try{const errors=validationResult(req);if(!errors.isEmpty())return res.status(400).json({errors:errors.array()});res.status(201).json(await Product.create(req.body));}catch(e){next(e);}});
+router.put('/:id',requireAdmin,productRules,async(req,res,next)=>{try{const errors=validationResult(req);if(!errors.isEmpty())return res.status(400).json({errors:errors.array()});const p=await Product.findByIdAndUpdate(req.params.id,{$set:req.body},{new:true,runValidators:true});if(!p)return res.status(404).json({message:'Product not found'});res.json(p);}catch(e){next(e);}});
+router.delete('/:id',requireAdmin,async(req,res,next)=>{try{await Product.findByIdAndUpdate(req.params.id,{active:false});res.json({message:'Product archived'});}catch(e){next(e);}});
+export default router;
