@@ -7,7 +7,8 @@ import { AuthService } from "../../core/auth.service";
     standalone: true,
     selector: "app-admin-login",
     imports: [CommonModule, FormsModule],
-    template: `<section class="login-page"><form class="login-card" (ngSubmit)="submit()"><div class="eyebrow">AFFILIATE SHOPPING HUB</div><h1>Welcome<br><em>back.</em></h1><p>Sign in to manage your product collection.</p><label>Email address<input type="email" name="email" [(ngModel)]="email" required autocomplete="username"></label><label>Password<input type="password" name="password" [(ngModel)]="password" required autocomplete="current-password"></label><p class="form-error" *ngIf="error">{{error}}</p><button class="btn btn-primary" [disabled]="loading">{{loading?'Signing in…':'Sign in ↗'}}</button><a href="/" class="back-link">← Return to storefront</a></form></section>`,
+    templateUrl: "./admin-login.component.html",
+    styleUrls: ["./admin-login.component.css"],
 })
 export class AdminLoginComponent {
     email = "";

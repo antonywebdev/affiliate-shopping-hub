@@ -8,7 +8,8 @@ import { Title, Meta } from "@angular/platform-browser";
     standalone: true,
     selector: "app-product-detail",
     imports: [CommonModule, RouterLink],
-    template: `<div class="detail-wrap" *ngIf="product() as p"><a routerLink="/" class="back-link">← Back to all finds</a><div class="detail-grid"><div class="detail-image"><img [src]="p.image" [alt]="p.name"></div><div class="detail-copy"><div class="eyebrow">{{categoryName(p.category)}} / CURATED PICK</div><h1>{{p.name}}</h1><p class="detail-brand">{{p.brand}}</p><p class="detail-description">{{p.description}}</p><div class="detail-price"><strong>{{(p.salePrice||p.price)|currency:'INR':'symbol':'1.0-0'}}</strong><del *ngIf="p.salePrice">{{p.price|currency:'INR':'symbol':'1.0-0'}}</del></div><a class="btn btn-primary shop-now" [href]="api.trackUrl(p._id)" target="_blank" rel="nofollow sponsored noopener">View at retailer ↗</a><p class="affiliate-note">Affiliate disclosure: We may earn a commission from qualifying purchases made through this link, at no extra cost to you.</p></div></div></div><div *ngIf="!product()" class="empty-state">{{error}}</div>`,
+    templateUrl: "./product-detail.component.html",
+    styleUrls: ["./product-detail.component.css"],
 })
 export class ProductDetailComponent implements OnInit {
     product = signal<Product | null>(null);
