@@ -38,3 +38,8 @@ JWT admin authentication, bcrypt password hashing, helmet, rate limiting, input 
 
 ## Reference middleware adaptation
 The Express authentication/admin middleware, security headers, CORS allowlist, rate limiting, database connection and centralized error handling follow the structure supplied in `middleware.zip`, adapted for this affiliate catalogue (no cart, order or payment modules are required).
+
+
+### JWT authentication note
+
+The login controller and protected-route middleware now import the same `server/src/config/jwtSecret.js` value from `JWT_SECRET`. Keep one `JWT_SECRET` in `server/.env`, restart the API after changing it, then sign out and sign in again to issue a fresh token. Never commit your real `.env` file.
