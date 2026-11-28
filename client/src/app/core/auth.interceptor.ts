@@ -1,1 +1,9 @@
-import { HttpInterceptorFn } from '@angular/common/http';export const authInterceptor:HttpInterceptorFn=(req,next)=>{const token=localStorage.getItem('ash_token');return next(token?req.clone({setHeaders:{Authorization:`Bearer ${token}`}}):req);};
+import { HttpInterceptorFn } from "@angular/common/http";
+export const authInterceptor: HttpInterceptorFn = (req, next) => {
+    const token = localStorage.getItem("ash_token");
+    return next(
+        token
+            ? req.clone({ setHeaders: { Authorization: `Bearer ${token}` } })
+            : req,
+    );
+};
