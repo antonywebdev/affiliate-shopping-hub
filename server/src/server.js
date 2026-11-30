@@ -12,6 +12,7 @@ app.disable("x-powered-by");
 app.set("trust proxy", 1);
 app.use(helmet());
 const origins = (process.env.CLIENT_URL || "http://localhost:4200")
+
     .split(",")
     .map((x) => x.trim());
 app.use(
@@ -24,6 +25,16 @@ app.use(
     }),
 );
 app.use(express.json({ limit: "1mb" }));
+app.use(cors({
+    origin: [
+        'http://localhost:4200',
+        'http://127.0.0.1:4200',
+        'mongodb+srv://antonywebdevelopment_db_user:qameQh9PNtpNJ9Gf@cluster0.yfhyfiv.mongodb.net/'
+    ],
+    methods: ['GET', 'POST', 'PUT', 'PATCH', 'DELETE', 'OPTIONS'],
+    allowedHeaders: ['Content-Type', 'Authorization'],
+    credentials: true
+}));
 app.use(
     "/api",
     rateLimit({
@@ -73,7 +84,7 @@ const port = process.env.PORT || 5000;
 if (require.main === module)
     connect()
         .then(() =>
-            app.listen(port, () => console.log(`API listening on ${port}`)),
+            app.listen(port,'0.0.0.0', () => console.log(`API listening on ${port}`)),
         )
         .catch((e) => {
             console.error(e);
