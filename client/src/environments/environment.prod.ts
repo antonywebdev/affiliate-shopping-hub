@@ -1,4 +1,4 @@
 export const environment = {
     production: true,
-    apiUrl: "https://YOUR-API-HOST.example.com/api",
+    apiUrl: "https://affiliate-shopping-hub-1.onrender.com/api",
 };
