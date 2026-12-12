@@ -1,8 +1,9 @@
 {
+  "$schema": "https://openapi.vercel.sh/vercel.json",
   "rewrites": [
     {
       "source": "/(.*)",
-      "destination": "./dist/affiliate-shopping-hub/index.html"
+      "destination": "/index.html"
     }
   ]
 }
