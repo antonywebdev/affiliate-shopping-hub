@@ -11,9 +11,7 @@ const app = express();
 app.disable("x-powered-by");
 app.set("trust proxy", 1);
 app.use(helmet());
-const origins = (process.env.CLIENT_URL || "https://affiliate-shopping-jbvmft18w-affiliate-shopping-hub.vercel.app")
-// const origins = (process.env.CLIENT_URL || "http://localhost:4200")
-
+const origins = (process.env.CLIENT_URL || "http://localhost:4200")
 
     .split(",")
     .map((x) => x.trim());
@@ -30,8 +28,8 @@ app.use(express.json({ limit: "1mb" }));
 app.use(cors({
     origin: [
         'http://localhost:4200',
-        'https://affiliate-shopping-jbvmft18w-affiliate-shopping-hub.vercel.app',
         'http://127.0.0.1:4200',
+        'https://affiliate-shopping-hub.onrender.com',
         'mongodb+srv://antonywebdevelopment_db_user:qameQh9PNtpNJ9Gf@cluster0.yfhyfiv.mongodb.net/'
     ],
     methods: ['GET', 'POST', 'PUT', 'PATCH', 'DELETE', 'OPTIONS'],
@@ -53,8 +51,7 @@ app.get("/robots.txt", (req, res) =>
         .type("text/plain")
         .send(
             "User-agent: *\nAllow: /\nSitemap: " +
-                // (process.env.SITE_URL || "http://localhost:4200") +
-                (process.env.SITE_URL || "https://affiliate-shopping-jbvmft18w-affiliate-shopping-hub.vercel.app") +
+                (process.env.SITE_URL || "http://localhost:4200") +
                 "/sitemap.xml",
         ),
 );
@@ -63,11 +60,7 @@ app.get("/sitemap.xml", async (req, res, next) => {
         const ps = await Product.find({ isActive: true })
             .select("slug updatedAt")
             .lean();
-        // const base = (process.env.SITE_URL || "http://localhost:4200").replace(
-        //     /\/$/,
-        //     "",
-        // );
-         const base = (process.env.SITE_URL || "https://affiliate-shopping-jbvmft18w-affiliate-shopping-hub.vercel.app").replace(
+        const base = (process.env.SITE_URL || "http://localhost:4200").replace(
             /\/$/,
             "",
         );
