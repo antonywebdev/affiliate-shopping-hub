@@ -11,7 +11,7 @@ const app = express();
 app.disable("x-powered-by");
 app.set("trust proxy", 1);
 app.use(helmet());
-const origins = (process.env.CLIENT_URL || "http://localhost:4200")
+const origins = (process.env.CLIENT_URL || "http://localhost:4200" || "https://affiliate-shopping-hub.onrender.com")
 
     .split(",")
     .map((x) => x.trim());
@@ -51,7 +51,7 @@ app.get("/robots.txt", (req, res) =>
         .type("text/plain")
         .send(
             "User-agent: *\nAllow: /\nSitemap: " +
-                (process.env.SITE_URL || "http://localhost:4200") +
+                (process.env.SITE_URL || "http://localhost:4200" || "https://affiliate-shopping-hub.onrender.com") +
                 "/sitemap.xml",
         ),
 );
@@ -60,7 +60,7 @@ app.get("/sitemap.xml", async (req, res, next) => {
         const ps = await Product.find({ isActive: true })
             .select("slug updatedAt")
             .lean();
-        const base = (process.env.SITE_URL || "http://localhost:4200").replace(
+        const base = (process.env.SITE_URL || "http://localhost:4200" || "https://affiliate-shopping-hub.onrender.com").replace(
             /\/$/,
             "",
         );
