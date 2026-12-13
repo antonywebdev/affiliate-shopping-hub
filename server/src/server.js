@@ -30,7 +30,9 @@ app.use(cors({
         'http://localhost:4200',
         'http://127.0.0.1:4200',
         'https://affiliate-shopping-hub.onrender.com',
-        'mongodb+srv://antonywebdevelopment_db_user:qameQh9PNtpNJ9Gf@cluster0.yfhyfiv.mongodb.net/'
+        'mongodb+srv://antonywebdevelopment_db_user:qameQh9PNtpNJ9Gf@cluster0.yfhyfiv.mongodb.net/',
+        'https://affiliate-shopping-jbvmft18w-affiliate-shopping-hub.vercel.app',
+        'https://affiliate-shopping-hub.vercel.app'
     ],
     methods: ['GET', 'POST', 'PUT', 'PATCH', 'DELETE', 'OPTIONS'],
     allowedHeaders: ['Content-Type', 'Authorization'],
