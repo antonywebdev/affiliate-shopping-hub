@@ -5,7 +5,7 @@
             <div class="eyebrow">{{categoryName(p.category)}} / CURATED PICK</div>
             <h1>{{p.name}}</h1>
             <p class="detail-brand">{{p.brand}}</p>
-            <p class="detail-description">{{p.description}}</p>
+            <div class="detail-description" [innerHTML]="p.description"></div>
             <div class="detail-price"><strong>{{(p.salePrice||p.price)|currency:'INR':'symbol':'1.0-0'}}</strong><del
                     *ngIf="p.salePrice">{{p.price|currency:'INR':'symbol':'1.0-0'}}</del></div><a
                 class="btn btn-primary shop-now" [href]="api.trackUrl(p._id)" target="_blank"
