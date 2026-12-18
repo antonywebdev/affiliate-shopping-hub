@@ -18,10 +18,48 @@
         <div class="panel-title">
             <h2>Product collection</h2><button class="btn btn-primary" (click)="newProduct()">＋ Add product</button>
         </div>
+        <div class="bulk-upload-card">
+            <label class="bulk-toggle">
+                <input type="checkbox" [(ngModel)]="bulkUploadEnabled" name="bulkUploadEnabled">
+                <span>Enable Excel bulk upload</span>
+            </label>
+            <div *ngIf="bulkUploadEnabled" class="bulk-upload-content">
+                <p>Upload multiple products using the same fields as the Add product form.</p>
+                <button type="button" class="btn btn-outline" (click)="downloadExcelTemplate()">
+                    Download sample Excel template
+                </button>
+                <label class="bulk-file-label">
+                    Select Excel file (.xlsx / .xls)
+                    <input type="file" accept=".xlsx,.xls" (change)="onExcelSelected($event)">
+                </label>
+                <p *ngIf="bulkFileName" class="muted">Selected: {{ bulkFileName }}</p>
+                <p *ngIf="bulkMessage" class="bulk-message">{{ bulkMessage }}</p>
+                <div *ngIf="bulkRows.length" class="bulk-preview">
+                    <b>Preview: {{ bulkRows.length }} row(s)</b>
+                    <div class="admin-row table-head">
+                        <span>PRODUCT</span><span>PRICE</span><span>CATEGORY</span><span>VALIDATION</span>
+                    </div>
+                    <div class="admin-row" *ngFor="let row of bulkRows">
+                        <span>{{ row.name }}</span>
+                        <span>{{ row.price | currency:'INR':'symbol':'1.0-0' }}</span>
+                        <span>{{ row._categoryName }}</span>
+                        <span>{{ row._valid ? 'Valid' : 'Invalid' }}</span>
+                    </div>
+                </div>
+                <ul *ngIf="bulkErrors.length" class="bulk-errors">
+                    <li *ngFor="let error of bulkErrors">{{ error }}</li>
+                </ul>
+                <button type="button" class="btn btn-primary"
+                    [disabled]="bulkUploading || !bulkRows.length || bulkErrors.length > 0"
+                    (click)="uploadExcelProducts()">
+                    {{ bulkUploading ? 'Uploading…' : 'Upload products' }}
+                </button>
+            </div>
+        </div>
         <div class="admin-table">
             <div class="admin-row table-head">
                 <span>PRODUCT</span><span>PRICE</span><span>STATUS</span><span>ACTIONS</span></div>
-            <div class="admin-row" *ngFor="let p of products"><span class="admin-product"><img [src]="p.image"><b>{{
+            <div class="admin-row" *ngFor="let p of products"><span class="admin-product"><img [src]="(p.images?.[0] || p.image)" (error)="$any($event.target).src = p.image"><b>{{
                         p.name }}</b></span><span>{{ p.price|currency: 'INR': 'symbol': '1.0-0' }}</span><span>{{
                     p.featured ? '✳ Featured' : 'Standard' }}</span><span><button
                         (click)="editProduct(p)">Edit</button><button class="danger"
@@ -35,8 +73,8 @@
                         [(ngModel)]="draft.category" required>
                         <option value="">Choose category</option>
                         <option *ngFor="let c of categories" [value]="c._id">{{ c.name }}</option>
-                    </select></label><label>Image URL<input name="image" [(ngModel)]="draft.image" type="url"
-                        required></label><label>Price (₹)<input name="price" [(ngModel)]="draft.price" type="number"
+                    </select></label><label class="wide">Image URLs (one per line)<textarea name="imageUrlsText"
+                        [(ngModel)]="draft.imageUrlsText" placeholder="https://example.com/image-1.jpg&#10;https://example.com/image-2.jpg" required></textarea></label><label>Price (₹)<input name="price" [(ngModel)]="draft.price" type="number"
                         min="0" required></label><label>Sale price (₹)<input name="salePrice"
                         [(ngModel)]="draft.salePrice" type="number" min="0"></label><label class="wide">Single affiliate
                     URL<input name="affiliateUrl" [(ngModel)]="draft.affiliateUrl" type="url" required></label><label

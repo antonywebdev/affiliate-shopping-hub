@@ -49,7 +49,7 @@
     </div>
     <div class="product-grid">
         <article class="product-card" *ngFor="let p of products()"><a [routerLink]="['/products',p.slug]"
-                class="product-image"><img [src]="p.image" [alt]="p.name" loading="lazy"><span *ngIf="p.featured"
+                class="product-image"><img [src]="p.images?.[0] || p.image" [alt]="p.name" loading="lazy"><span *ngIf="p.featured"
                     class="featured-tag">✳ FEATURED</span><span class="image-arrow">↗</span></a>
             <div class="product-meta"><span>{{categoryName(p.category)}}</span><span>{{p.brand}}</span></div><a
                 [routerLink]="['/products',p.slug]" class="product-name">{{p.name}}</a>

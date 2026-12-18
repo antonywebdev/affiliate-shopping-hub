@@ -1,6 +1,6 @@
 <div class="detail-wrap" *ngIf="product() as p"><a routerLink="/" class="back-link">← Back to all finds</a>
     <div class="detail-grid">
-        <div class="detail-image"><img [src]="p.image" [alt]="p.name"></div>
+        <div class="detail-image"><img [src]="p.images?.[0] || p.image" [alt]="p.name"></div>
         <div class="detail-copy">
             <div class="eyebrow">{{categoryName(p.category)}} / CURATED PICK</div>
             <h1>{{p.name}}</h1>

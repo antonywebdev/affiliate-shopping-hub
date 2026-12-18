@@ -13,6 +13,7 @@ export interface Product {
     brand?: string;
     category: Category | string;
     image: string;
+    images?: string[];
     price: number;
     salePrice?: number | null;
     affiliateUrl?: string;

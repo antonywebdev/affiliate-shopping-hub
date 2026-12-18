@@ -17,11 +17,12 @@ app.use(helmet());
 const allowedOrigins = [
     "http://localhost:4200",
     "http://127.0.0.1:4200",
+    "https://affiliate-shopping-hub.vercel.app",
     ...(process.env.CLIENT_URL || "")
         .split(",")
         .map((x) => x.trim())
         .filter(Boolean),
-    "https://affiliate-shopping-jbvmft18w-affiliate-shopping-hub.vercel.app",
+    "https://affiliate-shopping-hub.vercel.app",
     "https://affiliate-shopping-hub.vercel.app"
 ];
 app.use(
