@@ -1,0 +1,17 @@
+
+<div class="carousel" *ngIf="images?.length">
+
+  <div class="main-image">
+    <img [src]="selectedImage" alt="Product Image">
+  </div>
+
+  <div class="thumbnail-list">
+    <img
+      *ngFor="let image of images"
+      [src]="image"
+      (click)="selectImage(image)"
+      [class.active]="selectedImage === image"
+      alt="Product thumbnail">
+  </div>
+
+</div>

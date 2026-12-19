@@ -4,10 +4,11 @@ import { ActivatedRoute, RouterLink } from "@angular/router";
 import { ApiService } from "../../core/api.service";
 import { Product } from "../../core/models";
 import { Title, Meta } from "@angular/platform-browser";
+import { CarouselComponent } from '../../shared/carosel/carosel.component';
 @Component({
     standalone: true,
     selector: "app-product-detail",
-    imports: [CommonModule, RouterLink],
+    imports: [CommonModule, RouterLink, CarouselComponent],
     templateUrl: "./product-detail.component.html",
     styleUrls: ["./product-detail.component.css"],
 })
