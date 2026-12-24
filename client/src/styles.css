@@ -557,8 +557,8 @@ textarea {
     display: flex;
     justify-content: center;
     align-items: center;
-    gap: 24px;
-    margin: 45px
+    gap: 10px;
+    margin: 45px 0px;
 }
 
 .pagination button {
