@@ -5,6 +5,7 @@ const helmet = require("helmet");
 const rateLimit = require("express-rate-limit");
 const connect = require("./config/database");
 const routes = require("./routes");
+const sitemapRoutes = require("./routes/sitemap");
 const errors = require("./middleware/errors");
 const Product = require("./models/Product");
 const app = express();
@@ -12,6 +13,7 @@ app.disable("x-powered-by");
 app.set("trust proxy", 1);
 // Security
 app.use(helmet());
+app.use("/", sitemapRoutes);
 
 // CORS configuration - SINGLE middleware
 const allowedOrigins = [
