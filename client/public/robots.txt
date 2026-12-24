@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://affiliate-shopping-hub.vercel.app/sitemap.xml
