@@ -15,9 +15,10 @@
 }
 .bulk-toggle input, .bulk-file-label input { width: auto; }
 .bulk-upload-content {
-    display: grid;
+        display: flex;
     gap: .85rem;
     margin-top: 1rem;
+    flex-direction: column;
 }
 .bulk-file-label {
     display: grid;
