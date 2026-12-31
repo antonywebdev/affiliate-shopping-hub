@@ -55,8 +55,13 @@ exports.list = async (req, res, next) => {
         const q = { isActive: true };
 
         if (req.query.category) q.category = req.query.category;
-        if (req.query.featured === "true") q.featured = true;
+if (req.query.featured === "true") {
+    q.featured = true;
+}
 
+if (req.query.featured === "false") {
+    q.featured = false;
+}
         if (req.query.search)
             q.$text = { $search: String(req.query.search).slice(0, 100) };
 

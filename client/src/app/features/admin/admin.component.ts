@@ -39,7 +39,14 @@ currentPage = 1;
 pageSize = 10;
 totalProducts = 0;
 totalPagesVar = 0;
-
+filters = {
+    search: '',
+    category: '',
+    featured: '',
+    minPrice: null as number | null,
+    maxPrice: null as number | null,
+    sort: 'newest'
+};
     constructor(
         private api: ApiService,
         private auth: AuthService,
@@ -64,25 +71,81 @@ totalPagesVar = 0;
         };
     }
     loadProducts(page: number = 1) {
-    this.api.products({
-        page: page,
-        limit: this.pageSize
-    }).subscribe({
+
+    const params: any = {
+        page,
+        limit: this.pageSize,
+        sort: this.filters.sort
+    };
+
+    // Search
+    if (this.filters.search.trim()) {
+        params.search = this.filters.search.trim();
+    }
+
+    // Category
+    if (this.filters.category) {
+        params.category = this.filters.category;
+    }
+
+    // Featured / Standard
+    if (this.filters.featured !== '') {
+        params.featured = this.filters.featured;
+    }
+
+    // Minimum price
+    if (this.filters.minPrice !== null) {
+        params.minPrice = this.filters.minPrice;
+    }
+
+    // Maximum price
+    if (this.filters.maxPrice !== null) {
+        params.maxPrice = this.filters.maxPrice;
+    }
+
+    this.api.products(params).subscribe({
         next: (r: any) => {
+
             this.products = r.data || [];
 
-            // Read pagination details from backend
             this.currentPage = r.pagination.page;
             this.pageSize = r.pagination.limit;
             this.totalProducts = r.pagination.total;
             this.totalPagesVar = r.pagination.pages;
+
         },
         error: (e) => {
             console.error('Product loading failed', e);
         }
     });
 }
+applyFilters() {
 
+    if (
+        this.filters.minPrice !== null &&
+        this.filters.maxPrice !== null &&
+        this.filters.minPrice > this.filters.maxPrice
+    ) {
+        alert('Minimum price cannot be greater than maximum price.');
+        return;
+    }
+
+    this.loadProducts(1);
+}
+
+resetFilters() {
+
+    this.filters = {
+        search: '',
+        category: '',
+        featured: '',
+        minPrice: null,
+        maxPrice: null,
+        sort: 'newest'
+    };
+
+    this.loadProducts(1);
+}
     newProduct() {
         this.editingId = "";
         this.draft = this.blank();
@@ -330,7 +393,6 @@ changePage(page: number) {
 
     this.loadProducts(page);
 }
-
 changePageSize(size: number) {
     this.pageSize = size;
     this.loadProducts(1);

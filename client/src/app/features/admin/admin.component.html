@@ -19,6 +19,119 @@
             (click)="tab='analytics';loadClicks()"
         >Click analytics</button></div>
     <div *ngIf="tab==='products'" class="admin-panel">
+
+<!-- Product Filters -->
+<div class="product-filter-card">
+
+    <div class="filter-heading">
+        <h3>Filter products</h3>
+
+        <button
+            type="button"
+            class="btn btn-outline"
+            (click)="resetFilters()">
+            Reset filters
+        </button>
+    </div>
+
+    <div class="product-filter-grid">
+
+        <!-- Search -->
+        <label>
+            Search product
+            <input
+                type="search"
+                [(ngModel)]="filters.search"
+                name="search"
+                placeholder="Search product name..."
+                (keyup.enter)="applyFilters()">
+        </label>
+
+        <!-- Category -->
+        <label>
+            Category
+            <select
+                [(ngModel)]="filters.category"
+                name="filterCategory"
+                (ngModelChange)="applyFilters()">
+
+                <option value="">All categories</option>
+
+                <option
+                    *ngFor="let c of categories"
+                    [value]="c._id">
+                    {{ c.name }}
+                </option>
+
+            </select>
+        </label>
+
+        <!-- Featured -->
+        <label>
+            Product type
+            <select
+                [(ngModel)]="filters.featured"
+                name="featuredFilter"
+                (ngModelChange)="applyFilters()">
+
+                <option value="">All products</option>
+                <option value="true">Featured products</option>
+                <option value="false">Standard products</option>
+
+            </select>
+        </label>
+
+        <!-- Minimum price -->
+        <label>
+            Min price (₹)
+            <input
+                type="number"
+                [(ngModel)]="filters.minPrice"
+                name="minPrice"
+                min="0"
+                placeholder="Minimum price">
+        </label>
+
+        <!-- Maximum price -->
+        <label>
+            Max price (₹)
+            <input
+                type="number"
+                [(ngModel)]="filters.maxPrice"
+                name="maxPrice"
+                min="0"
+                placeholder="Maximum price">
+        </label>
+
+        <!-- Sorting -->
+        <label>
+            Sort by
+            <select
+                [(ngModel)]="filters.sort"
+                name="sortFilter"
+                (ngModelChange)="applyFilters()">
+
+                <option value="newest">Newest first</option>
+                <option value="price_asc">Price: Low to High</option>
+                <option value="price_desc">Price: High to Low</option>
+                <option value="name">Product Name</option>
+
+            </select>
+        </label>
+
+    </div>
+
+    <div class="filter-actions">
+        <button
+            type="button"
+            class="btn btn-primary"
+            (click)="applyFilters()">
+            Apply filters
+        </button>
+    </div>
+
+</div>
+
         <div class="panel-title">
             <h2>Product collection</h2><button class="btn btn-primary" (click)="newProduct()">＋ Add product</button>
         </div>
