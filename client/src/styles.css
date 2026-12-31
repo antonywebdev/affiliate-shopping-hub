@@ -651,7 +651,7 @@ textarea {
 }
 
 .detail-copy h1 {
-    font: 800 43px/1.1 Manrope;
+    font: 800 25px/1.4 Manrope;
     letter-spacing: -2px
 }
 
@@ -1120,7 +1120,7 @@ textarea {
         grid-template-columns: 1fr
     }
     .detail-copy h1 {
-        font-size: 34px
+        font-size: 20px
     }
 
     .stats-grid {
