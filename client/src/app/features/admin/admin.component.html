@@ -65,58 +65,56 @@
         </div>
         <div class="admin-table">
 
-            <div class="admin-row table-head">
-                <span>PRODUCT</span>
-                <span>PRICE</span>
-                <span>STATUS</span>
-                <span>ACTIONS</span>
-            </div>
+    <div class="admin-row table-head">
+        <span>PRODUCT</span>
+        <span>PRICE</span>
+        <span>STATUS</span>
+        <span>ACTIONS</span>
+    </div>
 
-            <div class="admin-row" *ngFor="let p of paginatedProducts">
+    <div class="admin-row" *ngFor="let p of products">
 
-                <span class="admin-product">
-                    <img
-                        [src]="p.images?.[0] || p.image"
-                        (error)="$any($event.target).src = p.image"
-                    >
+        <span class="admin-product">
+            <img
+                [src]="p.images?.[0] || p.image"
+                (error)="$any($event.target).src = p.image">
 
-                    <b>{{ p.name }}</b>
-                </span>
+            <b>{{ p.name }}</b>
+        </span>
 
-                <span>
-                    {{ p.price|currency: 'INR': 'symbol': '1.0-0' }}
-                </span>
+        <span>
+            {{ p.price | currency:'INR':'symbol':'1.0-0' }}
+        </span>
 
-                <span>
-                    {{ p.featured ? '✳ Featured' : 'Standard' }}
-                </span>
+        <span>
+            {{ p.featured ? '✳ Featured' : 'Standard' }}
+        </span>
 
-                <span>
-                    <button (click)="editProduct(p)">Edit</button>
+        <span>
+            <button (click)="editProduct(p)">Edit</button>
 
-                    <button class="danger" (click)="removeProduct(p)">
-                        Archive
-                    </button>
-                </span>
+            <button
+                class="danger"
+                (click)="removeProduct(p)">
+                Archive
+            </button>
+        </span>
 
-            </div>
+    </div>
 
-            <div *ngIf="!products.length" class="empty-products">
-                No products available.
-            </div>
+    <div *ngIf="!products.length" class="empty-products">
+        No products found.
+    </div>
 
-        </div>
-        <div class="pagination-container" *ngIf="products.length">
+</div>
+        <div class="pagination-container" *ngIf="totalProducts > 0">
 
     <div class="pagination-info">
-
         Showing
         <b>{{ startItem }}</b> -
         <b>{{ endItem }}</b>
-
         of
-        <b>{{ products.length }}</b> products
-
+        <b>{{ totalProducts }}</b> products
     </div>
 
     <div class="pagination-controls">
@@ -130,7 +128,7 @@
             <option [ngValue]="5">5 / page</option>
             <option [ngValue]="10">10 / page</option>
             <option [ngValue]="20">20 / page</option>
-            <option [ngValue]="50">50 / page</option>
+            <option [ngValue]="48">48 / page</option>
 
         </select>
 
@@ -141,7 +139,7 @@
             «
         </button>
 
-        <!-- Previous -->
+        <!-- Previous page -->
         <button
             (click)="changePage(currentPage - 1)"
             [disabled]="currentPage === 1">
@@ -158,7 +156,7 @@
 
         </button>
 
-        <!-- Next -->
+        <!-- Next page -->
         <button
             (click)="changePage(currentPage + 1)"
             [disabled]="currentPage === totalPages">

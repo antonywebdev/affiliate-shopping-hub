@@ -33,8 +33,12 @@ export class AdminComponent implements OnInit {
     bulkMessage = "";
     draft: any = this.blank();
 
-    currentPage = 1;
+
+// Server-side pagination
+currentPage = 1;
 pageSize = 10;
+totalProducts = 0;
+totalPagesVar = 0;
 
     constructor(
         private api: ApiService,
@@ -42,7 +46,7 @@ pageSize = 10;
         private router: Router,
     ) {}
     ngOnInit() {
-        this.refresh();
+        this.loadProducts();
     }
     blank() {
         return {
@@ -59,20 +63,26 @@ pageSize = 10;
             featured: false,
         };
     }
-    refresh() {
-    this.api.dashboard().subscribe((r) => (this.stats = r.data));
+    loadProducts(page: number = 1) {
+    this.api.products({
+        page: page,
+        limit: this.pageSize
+    }).subscribe({
+        next: (r: any) => {
+            this.products = r.data || [];
 
-    this.api.products({ limit: 48 }).subscribe((r) => {
-        this.products = r.data;
-
-        // Reset pagination when products change
-        this.currentPage = 1;
-    });
-
-    this.api.categories().subscribe((r) => {
-        this.categories = r.data;
+            // Read pagination details from backend
+            this.currentPage = r.pagination.page;
+            this.pageSize = r.pagination.limit;
+            this.totalProducts = r.pagination.total;
+            this.totalPagesVar = r.pagination.pages;
+        },
+        error: (e) => {
+            console.error('Product loading failed', e);
+        }
     });
 }
+
     newProduct() {
         this.editingId = "";
         this.draft = this.blank();
@@ -108,7 +118,7 @@ pageSize = 10;
             next: () => {
                 this.productForm = false;
                 this.saving = false;
-                this.refresh();
+                this.loadProducts();
             },
             error: (e) => {
                 this.formError =
@@ -121,20 +131,20 @@ pageSize = 10;
     }
     removeProduct(p: Product) {
         if (confirm(`Archive ${p.name}?`))
-            this.api.deleteProduct(p._id).subscribe(() => this.refresh());
+            this.api.deleteProduct(p._id).subscribe(() => this.loadProducts());
     }
     addCategory() {
         this.api.saveCategory({ name: this.categoryName }).subscribe({
             next: () => {
                 this.categoryName = "";
-                this.refresh();
+                this.loadProducts();
             },
             error: (e) => alert(e.error?.message || "Could not add category"),
         });
     }
     removeCategory(c: Category) {
         if (confirm(`Archive ${c.name}?`))
-            this.api.deleteCategory(c._id).subscribe(() => this.refresh());
+            this.api.deleteCategory(c._id).subscribe(() => this.loadProducts());
     }
 
     downloadExcelTemplate() {
@@ -283,7 +293,7 @@ pageSize = 10;
                 this.bulkMessage = `Successfully uploaded ${validRows.length} products.`;
                 this.bulkRows = [];
                 this.bulkFileName = "";
-                this.refresh();
+                this.loadProducts();
             },
             error: (e) => {
                 this.bulkUploading = false;
@@ -313,16 +323,28 @@ get paginatedProducts(): Product[] {
         startIndex + this.pageSize
     );
 }
+changePage(page: number) {
+    if (page < 1 || page > this.totalPagesVar) {
+        return;
+    }
+
+    this.loadProducts(page);
+}
+
+changePageSize(size: number) {
+    this.pageSize = size;
+    this.loadProducts(1);
+}
 
 get pageNumbers(): number[] {
     return Array.from(
-        { length: this.totalPages },
+        { length: this.totalPagesVar },
         (_, index) => index + 1
     );
 }
 
 get startItem(): number {
-    return this.products.length
+    return this.totalProducts
         ? (this.currentPage - 1) * this.pageSize + 1
         : 0;
 }
@@ -330,18 +352,21 @@ get startItem(): number {
 get endItem(): number {
     return Math.min(
         this.currentPage * this.pageSize,
-        this.products.length
+        this.totalProducts
     );
 }
 
-changePage(page: number): void {
-    if (page >= 1 && page <= this.totalPages) {
-        this.currentPage = page;
-    }
-}
+// changePage(page: number) {
+//     if (page < 1 || page > this.totalPagesVar) {
+//         return;
+//     }
 
-changePageSize(size: number): void {
-    this.pageSize = size;
-    this.currentPage = 1;
-}
+//     this.loadProducts(page);
+// }
+
+// changePageSize(size: number) {
+//     this.pageSize = size;
+//     this.loadProducts(1);
+// }
+
 }
