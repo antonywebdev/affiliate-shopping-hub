@@ -102,6 +102,7 @@ filters = {
     if (this.filters.maxPrice !== null) {
         params.maxPrice = this.filters.maxPrice;
     }
+        this.api.dashboard().subscribe((r) => (this.stats = r.data));
 
     this.api.products(params).subscribe({
         next: (r: any) => {
