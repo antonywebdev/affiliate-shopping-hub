@@ -71,7 +71,9 @@ filters = {
         };
     }
     loadProducts(page: number = 1) {
-
+    this.api.categories().subscribe((r) => {
+        this.categories = r.data;
+    });
     const params: any = {
         page,
         limit: this.pageSize,
