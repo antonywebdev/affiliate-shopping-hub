@@ -32,6 +32,10 @@ export class AdminComponent implements OnInit {
     bulkUploading = false;
     bulkMessage = "";
     draft: any = this.blank();
+
+    currentPage = 1;
+pageSize = 10;
+
     constructor(
         private api: ApiService,
         private auth: AuthService,
@@ -56,12 +60,19 @@ export class AdminComponent implements OnInit {
         };
     }
     refresh() {
-        this.api.dashboard().subscribe((r) => (this.stats = r.data));
-        this.api
-            .products({ limit: 48 })
-            .subscribe((r) => (this.products = r.data));
-        this.api.categories().subscribe((r) => (this.categories = r.data));
-    }
+    this.api.dashboard().subscribe((r) => (this.stats = r.data));
+
+    this.api.products({ limit: 48 }).subscribe((r) => {
+        this.products = r.data;
+
+        // Reset pagination when products change
+        this.currentPage = 1;
+    });
+
+    this.api.categories().subscribe((r) => {
+        this.categories = r.data;
+    });
+}
     newProduct() {
         this.editingId = "";
         this.draft = this.blank();
@@ -289,4 +300,48 @@ export class AdminComponent implements OnInit {
         this.auth.logout();
         this.router.navigate(["/admin/login"]);
     }
+
+    get totalPages(): number {
+    return Math.ceil(this.products.length / this.pageSize);
+}
+
+get paginatedProducts(): Product[] {
+    const startIndex = (this.currentPage - 1) * this.pageSize;
+
+    return this.products.slice(
+        startIndex,
+        startIndex + this.pageSize
+    );
+}
+
+get pageNumbers(): number[] {
+    return Array.from(
+        { length: this.totalPages },
+        (_, index) => index + 1
+    );
+}
+
+get startItem(): number {
+    return this.products.length
+        ? (this.currentPage - 1) * this.pageSize + 1
+        : 0;
+}
+
+get endItem(): number {
+    return Math.min(
+        this.currentPage * this.pageSize,
+        this.products.length
+    );
+}
+
+changePage(page: number): void {
+    if (page >= 1 && page <= this.totalPages) {
+        this.currentPage = page;
+    }
+}
+
+changePageSize(size: number): void {
+    this.pageSize = size;
+    this.currentPage = 1;
+}
 }

@@ -12,8 +12,12 @@
         <div class="stat-card"><span>FEATURED PICKS</span><b>{{ stats.featured || 0 }}</b></div>
     </div>
     <div class="admin-tabs"><button [class.active]="tab==='products'" (click)="tab='products'">Products</button><button
-            [class.active]="tab==='categories'" (click)="tab='categories'">Categories</button><button
-            [class.active]="tab==='analytics'" (click)="tab='analytics';loadClicks()">Click analytics</button></div>
+            [class.active]="tab==='categories'"
+            (click)="tab='categories'"
+        >Categories</button><button
+            [class.active]="tab==='analytics'"
+            (click)="tab='analytics';loadClicks()"
+        >Click analytics</button></div>
     <div *ngIf="tab==='products'" class="admin-panel">
         <div class="panel-title">
             <h2>Product collection</h2><button class="btn btn-primary" (click)="newProduct()">＋ Add product</button>
@@ -41,7 +45,7 @@
                     </div>
                     <div class="admin-row" *ngFor="let row of bulkRows">
                         <span>{{ row.name }}</span>
-                        <span>{{ row.price | currency:'INR':'symbol':'1.0-0' }}</span>
+                        <span>{{ row.price|currency: 'INR': 'symbol': '1.0-0' }}</span>
                         <span>{{ row._categoryName }}</span>
                         <span>{{ row._valid ? 'Valid' : 'Invalid' }}</span>
                     </div>
@@ -49,40 +53,173 @@
                 <ul *ngIf="bulkErrors.length" class="bulk-errors">
                     <li *ngFor="let error of bulkErrors">{{ error }}</li>
                 </ul>
-                <button type="button" class="btn btn-primary"
+                <button
+                    type="button"
+                    class="btn btn-primary"
                     [disabled]="bulkUploading || !bulkRows.length || bulkErrors.length > 0"
-                    (click)="uploadExcelProducts()">
+                    (click)="uploadExcelProducts()"
+                >
                     {{ bulkUploading ? 'Uploading…' : 'Upload products' }}
                 </button>
             </div>
         </div>
         <div class="admin-table">
+
             <div class="admin-row table-head">
-                <span>PRODUCT</span><span>PRICE</span><span>STATUS</span><span>ACTIONS</span></div>
-            <div class="admin-row" *ngFor="let p of products"><span class="admin-product"><img [src]="(p.images?.[0] || p.image)" (error)="$any($event.target).src = p.image"><b>{{
-                        p.name }}</b></span><span>{{ p.price|currency: 'INR': 'symbol': '1.0-0' }}</span><span>{{
-                    p.featured ? '✳ Featured' : 'Standard' }}</span><span><button
-                        (click)="editProduct(p)">Edit</button><button class="danger"
-                        (click)="removeProduct(p)">Archive</button></span></div>
+                <span>PRODUCT</span>
+                <span>PRICE</span>
+                <span>STATUS</span>
+                <span>ACTIONS</span>
+            </div>
+
+            <div class="admin-row" *ngFor="let p of paginatedProducts">
+
+                <span class="admin-product">
+                    <img
+                        [src]="p.images?.[0] || p.image"
+                        (error)="$any($event.target).src = p.image"
+                    >
+
+                    <b>{{ p.name }}</b>
+                </span>
+
+                <span>
+                    {{ p.price|currency: 'INR': 'symbol': '1.0-0' }}
+                </span>
+
+                <span>
+                    {{ p.featured ? '✳ Featured' : 'Standard' }}
+                </span>
+
+                <span>
+                    <button (click)="editProduct(p)">Edit</button>
+
+                    <button class="danger" (click)="removeProduct(p)">
+                        Archive
+                    </button>
+                </span>
+
+            </div>
+
+            <div *ngIf="!products.length" class="empty-products">
+                No products available.
+            </div>
+
         </div>
+        <div class="pagination-container" *ngIf="products.length">
+
+    <div class="pagination-info">
+
+        Showing
+        <b>{{ startItem }}</b> -
+        <b>{{ endItem }}</b>
+
+        of
+        <b>{{ products.length }}</b> products
+
+    </div>
+
+    <div class="pagination-controls">
+
+        <!-- Page size -->
+        <select
+            [ngModel]="pageSize"
+            (ngModelChange)="changePageSize(+$event)"
+            name="pageSize">
+
+            <option [ngValue]="5">5 / page</option>
+            <option [ngValue]="10">10 / page</option>
+            <option [ngValue]="20">20 / page</option>
+            <option [ngValue]="50">50 / page</option>
+
+        </select>
+
+        <!-- First page -->
+        <button
+            (click)="changePage(1)"
+            [disabled]="currentPage === 1">
+            «
+        </button>
+
+        <!-- Previous -->
+        <button
+            (click)="changePage(currentPage - 1)"
+            [disabled]="currentPage === 1">
+            ‹
+        </button>
+
+        <!-- Page numbers -->
+        <button
+            *ngFor="let page of pageNumbers"
+            (click)="changePage(page)"
+            [class.active]="currentPage === page">
+
+            {{ page }}
+
+        </button>
+
+        <!-- Next -->
+        <button
+            (click)="changePage(currentPage + 1)"
+            [disabled]="currentPage === totalPages">
+            ›
+
+        </button>
+
+        <!-- Last page -->
+        <button
+            (click)="changePage(totalPages)"
+            [disabled]="currentPage === totalPages">
+            »
+
+        </button>
+
+    </div>
+
+</div>
         <form *ngIf="productForm" class="editor-form" (ngSubmit)="saveProduct()">
             <h3>{{ editingId ? 'Edit product' : 'New product' }}</h3>
-            <div class="form-grid"><label>Product name<input name="name" [(ngModel)]="draft.name" required
-                        minlength="2"></label><label>Brand<input name="brand"
-                        [(ngModel)]="draft.brand"></label><label>Category<select name="category"
-                        [(ngModel)]="draft.category" required>
+            <div class="form-grid"><label>Product name<input
+                        name="name"
+                        [(ngModel)]="draft.name"
+                        required
+                        minlength="2"
+                    ></label><label>Brand<input
+                        name="brand"
+                        [(ngModel)]="draft.brand"
+                    ></label><label>Category<select
+                        name="category"
+                        [(ngModel)]="draft.category"
+                        required
+                    >
                         <option value="">Choose category</option>
                         <option *ngFor="let c of categories" [value]="c._id">{{ c.name }}</option>
                     </select></label><label class="wide">Image URLs (one per line)<textarea name="imageUrlsText"
-                        [(ngModel)]="draft.imageUrlsText" placeholder="https://example.com/image-1.jpg&#10;https://example.com/image-2.jpg" required></textarea></label><label>Price (₹)<input name="price" [(ngModel)]="draft.price" type="number"
-                        min="0" required></label><label>Sale price (₹)<input name="salePrice"
-                        [(ngModel)]="draft.salePrice" type="number" min="0"></label><label class="wide">Single affiliate
+                        [(ngModel)]="draft.imageUrlsText" placeholder="https://example.com/image-1.jpg&#10;https://example.com/image-2.jpg" required></textarea></label><label>Price (₹)<input
+                        name="price"
+                        [(ngModel)]="draft.price"
+                        type="number"
+                        min="0"
+                        required
+                    ></label><label>Sale price (₹)<input
+                        name="salePrice"
+                        [(ngModel)]="draft.salePrice"
+                        type="number"
+                        min="0"
+                    ></label><label class="wide">Single affiliate
                     URL<input name="affiliateUrl" [(ngModel)]="draft.affiliateUrl" type="url" required></label><label
-                    class="wide">Description<textarea name="description" [(ngModel)]="draft.description"
-                        required></textarea></label><label><input type="checkbox" name="featured"
-                        [(ngModel)]="draft.featured"> Featured product</label></div>
-            <div class="form-actions"><button type="button" class="btn btn-outline"
-                    (click)="productForm=false">Cancel</button><button class="btn btn-primary" [disabled]="saving">{{
+                    class="wide"
+                >Description<textarea name="description" [(ngModel)]="draft.description"
+                        required></textarea></label><label><input
+                        type="checkbox"
+                        name="featured"
+                        [(ngModel)]="draft.featured"
+                    > Featured product</label></div>
+            <div class="form-actions"><button
+                    type="button"
+                    class="btn btn-outline"
+                    (click)="productForm=false"
+                >Cancel</button><button class="btn btn-primary" [disabled]="saving">{{
                     saving ? 'Saving…' : 'Save product ↗' }}</button></div>
             <p class="form-error">{{ formError }}</p>
         </form>
@@ -91,11 +228,18 @@
         <div class="panel-title">
             <h2>Manage categories</h2>
         </div>
-        <form class="inline-form" (ngSubmit)="addCategory()"><input name="categoryName" [(ngModel)]="categoryName"
-                placeholder="New category name" required minlength="2"><button class="btn btn-primary">Add category
+        <form class="inline-form" (ngSubmit)="addCategory()"><input
+                name="categoryName"
+                [(ngModel)]="categoryName"
+                placeholder="New category name"
+                required
+                minlength="2"
+            ><button class="btn btn-primary">Add category
                 ＋</button></form>
-        <div class="category-admin" *ngFor="let c of categories"><span>{{ c.name }}</span><button class="danger"
-                (click)="removeCategory(c)">Archive</button></div>
+        <div class="category-admin" *ngFor="let c of categories"><span>{{ c.name }}</span><button
+                class="danger"
+                (click)="removeCategory(c)"
+            >Archive</button></div>
     </div>
     <div *ngIf="tab==='analytics'" class="admin-panel">
         <h2>Outbound click activity</h2>
