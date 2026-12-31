@@ -272,15 +272,15 @@
         <!-- Next page -->
         <button
             (click)="changePage(currentPage + 1)"
-            [disabled]="currentPage === totalPages">
+            [disabled]="currentPage === totalPagesVar">
             ›
 
         </button>
 
         <!-- Last page -->
         <button
-            (click)="changePage(totalPages)"
-            [disabled]="currentPage === totalPages">
+            (click)="changePage(pageSize ? totalPagesVar : 1)"
+            [disabled]="currentPage === totalPagesVar">
             »
 
         </button>
